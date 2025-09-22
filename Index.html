@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie Raters R US</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        header {
+            background-color: #222;
+            color: #f5c518; /* IMDb gold */
+            padding: 20px;
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        main {
+            max-width: 800px;
+            margin: 30px auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+        th {
+            background-color: #f5c518;
+            color: #222;
+        }
+        .emoji {
+            font-size: 1.3em;
+        }
+        button {
+            background-color: #f5c518;
+            color: #222;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        button:hover {
+            background-color: #e0b916;
+        }
+    </style>
+</head>
+<body>
+    <header>Movie Raters R US</header>
+    <main>
+        <h2>Latest Ratings</h2>
+        <table id="ratingsTable">
+            <thead>
+                <tr>
+                    <th>Movie Title</th>
+                    <th>Average Rating</th>
+                    <th>Category</th>
+                    <th>Icon</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Ratings will appear here -->
+            </tbody>
+        </table>
+        <button id="rateAgainBtn">Rate Again</button>
+    </main>
+
+    <script>
+        const ratingsData = [];
+
+        function getCategoryAndEmoji(avg) {
+            if (avg >= 90) return { category: "Smokin'", emoji: "🌶️🌶️🌶️" };
+            if (avg >= 75) return { category: "Pretty Hot", emoji: "🌶️🌶️" };
+            if (avg >= 50) return { category: "Mild", emoji: "🌶️" };
+            return { category: "Ice Cold", emoji: "🧊" };
+        }
+
+        function promptForRating() {
+            let movieTitle = prompt("Enter the movie title:");
+            if (!movieTitle) return; // Cancelled
+
+            let total = 0;
+            for (let i = 1; i <= 3; i++) {
+                let rating;
+                do {
+                    rating = parseFloat(prompt(`User ${i}, enter your rating for "${movieTitle}" (0-100):`));
+                } while (isNaN(rating) || rating < 0 || rating > 100);
+                total += rating;
+            }
+
+            let average = total / 3;
+            let { category, emoji } = getCategoryAndEmoji(average);
+
+            ratingsData.push({
+                title: movieTitle,
+                average: average.toFixed(2),
+                category,
+                emoji
+            });
+
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.querySelector("#ratingsTable tbody");
+            tbody.innerHTML = "";
+            ratingsData.forEach(r => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${r.title}</td>
+                    <td>${r.average}%</td>
+                    <td>${r.category}</td>
+                    <td class="emoji">${r.emoji}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Initial prompt
+        promptForRating();
+
+        // Button event
+        document.getElementById("rateAgainBtn").addEventListener("click", promptForRating);
+    </script>
+</body>
+</html>
